@@ -1,0 +1,11 @@
+{
+  "id": "Vim-Context-Control",
+  "name": "Vim Context Control",
+  "version": "0.0.1",
+  "minAppVersion": "0.15.0",
+  "description": "Adds the context control in menus that you are used to.",
+  "author": "Treavor Johnson",
+  "authorUrl": "https://github.com/TreavorJ",
+  "fundingUrl": "https://obsidian.md/pricing",
+  "isDesktopOnly": true
+}
