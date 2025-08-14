@@ -6,48 +6,69 @@ const DEFAULT_SETTINGS = {};
 class CommandPalettePlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
-		
-		document.addEventListener('keydown', (e) => {
-			const el = document.activeElement;
-			if (!el || !e.ctrlKey) return;
 
-			const isInOmniSearch = el.closest(".omnisearch-modal");
-			const isInAutoCompleteFile = el.closest(".cm-content");
-			const isPromptInput = el.classList.contains('prompt-input');
-
-			// If not in valid context, bail
-			if (!app.workspace.editorSuggest?.currentSuggest) return;
-			if (!((!isInOmniSearch && isPromptInput) || isInAutoCompleteFile)) return;
-
-			// Now handle key logic
-			if (e.code === 'KeyJ') {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-
-				document.dispatchEvent(new KeyboardEvent("keydown", {
-					key: "ArrowDown",
-					code: "ArrowDown",
-					bubbles: true,
-				}));
-				return;
+		// Command: Navigate Down in Suggest Menu
+		this.addCommand({
+			id: 'suggest-move-down',
+			name: 'Navigate Down in Suggest Menu',
+			hotkeys: [{ modifiers: ["Ctrl"], key: "j" }],
+			callback: () => {
+				// Try to find any active suggestion/completion popup
+				const suggestionEl = document.querySelector('.suggestion-container.mod-open .suggestion.is-selected');
+				if (suggestionEl) {
+					const nextEl = suggestionEl.nextElementSibling;
+					if (nextEl) {
+						suggestionEl.classList.remove('is-selected');
+						nextEl.classList.add('is-selected');
+						nextEl.scrollIntoView({ block: 'nearest' });
+					}
+				} else {
+					// Try arrow down key simulation
+					const activeElement = document.activeElement;
+					if (activeElement) {
+						const event = new KeyboardEvent('keydown', {
+							key: 'ArrowDown',
+							bubbles: true,
+							cancelable: true
+						});
+						activeElement.dispatchEvent(event);
+					}
+				}
 			}
+		});
 
-			if (e.code === 'KeyK') {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-
-				document.dispatchEvent(new KeyboardEvent("keydown", {
-					key: "ArrowUp",
-					code: "ArrowUp",
-					bubbles: true,
-				}));
+		// Command: Navigate Up in Suggest Menu
+		this.addCommand({
+			id: 'suggest-move-up',
+			name: 'Navigate Up in Suggest Menu',
+			hotkeys: [{ modifiers: ["Ctrl"], key: "k" }],
+			callback: () => {
+				// Try to find any active suggestion/completion popup
+				const suggestionEl = document.querySelector('.suggestion-container.mod-open .suggestion.is-selected');
+				if (suggestionEl) {
+					const prevEl = suggestionEl.previousElementSibling;
+					if (prevEl) {
+						suggestionEl.classList.remove('is-selected');
+						prevEl.classList.add('is-selected');
+						prevEl.scrollIntoView({ block: 'nearest' });
+					}
+				} else {
+					// Try arrow up key simulation
+					const activeElement = document.activeElement;
+					if (activeElement) {
+						const event = new KeyboardEvent('keydown', {
+							key: 'ArrowUp',
+							bubbles: true,
+							cancelable: true
+						});
+						activeElement.dispatchEvent(event);
+					}
+				}
 			}
-		}, { capture: true });
+		});
 	}
 
-	onunload() {
-		// No unload behavior yet
-	}
+	onunload() {}
 
 	async loadSettings() {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
@@ -57,7 +78,6 @@ class CommandPalettePlugin extends Plugin {
 		await this.saveData(this.settings);
 	}
 }
-
 
 // Export the plugin class
 module.exports = CommandPalettePlugin;
